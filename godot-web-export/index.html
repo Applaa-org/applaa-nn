@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Snake Neo</title>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d30 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #cccccc;
+        }
+        #gameContainer {
+            text-align: center;
+            padding: 20px;
+        }
+        #gameCanvas {
+            border: 2px solid #ff8800;
+            border-radius: 8px;
+            background: #1a1a1a;
+            box-shadow: 0 4px 20px rgba(255, 136, 0, 0.3);
+            display: block;
+            margin: 20px auto;
+        }
+        h1 {
+            color: #ff8800;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .info {
+            color: #999999;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .controls {
+            margin-top: 15px;
+            color: #cccccc;
+            font-size: 13px;
+        }
+        .score {
+            color: #4ade80;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🎮 Snake Neo</h1>
+        <div class="info">A modern, fast-paced Snake game where the snake accelerates as it grows. Play on mobile with swipe c</div>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div class="score">Score: <span id="score">0</span></div>
+        <div class="controls">
+            Use ARROW KEYS or WASD to move
+        </div>
+        <div id="status" style="margin-top: 10px; color: #4ade80; font-size: 12px;">Game loaded successfully!</div>
+    </div>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        
+        // Game state
+        let score = 0;
+        const canvasWidth = 800;
+        const canvasHeight = 600;
+
+        // --- Applaa localStorage stats wiring (preview) ---
+        const STORAGE_KEY = 'applaa-game-data-' + encodeURIComponent('Snake Neo');
+        let playerName = 'Player 1';
+        let highScore = 0;
+
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            highScore = data.highScore || 0;
+            playerName = data.lastPlayerName || playerName;
+            console.log('[Applaa Preview] Loaded stats from localStorage:', { highScore, playerName });
+          }
+        } catch (e) {
+          console.warn('[Applaa Preview] Failed to load stats from localStorage:', e);
+        }
+
+        function saveGameStats() {
+          try {
+            const newHighScore = Math.max(highScore, score);
+            highScore = newHighScore;
+
+            const data = {
+              gameId: STORAGE_KEY,
+              gameName: 'Snake Neo',
+              scores: [
+                {
+                  playerName,
+                  score,
+                  timestamp: Date.now(),
+                },
+              ],
+              highScore: newHighScore,
+              lastPlayerName: playerName,
+            };
+
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            console.log('[Applaa Preview] Saved stats to localStorage:', data);
+          } catch (e) {
+            console.warn('[Applaa Preview] Failed to save stats to localStorage:', e);
+          }
+        }
+
+        // Watch for gameOver / gameWon flags in generated code and save once
+        let hasSavedStats = false;
+        function watchAndSaveStats() {
+          try {
+            if (!hasSavedStats && typeof gameWon !== 'undefined' && typeof gameOver !== 'undefined' && (gameWon || gameOver)) {
+              hasSavedStats = true;
+              saveGameStats();
+            }
+          } catch (e) {
+            // Ignore if gameWon/gameOver are not defined yet
+          }
+          requestAnimationFrame(watchAndSaveStats);
+        }
+        watchAndSaveStats();
+        // --- end Applaa localStorage stats wiring (preview) ---
+        
+        
+        // Game generated from specification: Snake Neo
+        let player = {
+            x: 10,
+            y: 10,
+            width: 40,
+            height: 40,
+            velocityX: 0,
+            velocityY: 0,
+            speed: 3.5,
+            jumpPower: -12,
+            onGround: false,
+            health: 1,
+            maxHealth: 1,
+            color: '#4a9eff'
+        };
+        
+        let platforms = [{"x":0,"y":0,"width":150,"height":30,"color":"#3c3c3c"},{"x":19,"y":0,"width":150,"height":30,"color":"#3c3c3c"},{"x":0,"y":19,"width":150,"height":30,"color":"#3c3c3c"},{"x":19,"y":19,"width":150,"height":30,"color":"#3c3c3c"},{"x":0,"y":550,"width":800,"height":50,"color":"#2d2d30"}];
+        let enemies = [{"x":200,"y":450,"width":30,"height":30,"speed":2,"health":9999,"maxHealth":9999,"damage":1,"behavior":"custom","color":"#ff8800","direction":1,"patrolStart":200,"patrolDistance":100},{"x":350,"y":400,"width":30,"height":30,"speed":2,"health":9999,"maxHealth":9999,"damage":1,"behavior":"custom","color":"#ff8800","direction":-1,"patrolStart":350,"patrolDistance":100},{"x":500,"y":350,"width":30,"height":30,"speed":2,"health":1,"maxHealth":1,"damage":1,"behavior":"patrol","color":"#ff8800","direction":1,"patrolStart":500,"patrolDistance":100},{"x":650,"y":450,"width":30,"height":30,"speed":1.6,"health":1,"maxHealth":1,"damage":1,"behavior":"chase","color":"#00ffff","direction":-1,"patrolStart":650,"patrolDistance":100},{"x":800,"y":400,"width":30,"height":30,"speed":2,"health":5,"maxHealth":5,"damage":1,"behavior":"custom","color":"#ff0000","direction":1,"patrolStart":800,"patrolDistance":100}];
+        let bullets = [];
+        let keys = {};
+        let gameWon = false;
+        let gameOver = false;
+        const gravity = 0.6;
+        const friction = 0.8;
+        let lastShot = 0;
+        
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            
+            
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+        
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+        
+        function update() {
+            if (gameWon || gameOver) return;
+            
+            // Player movement
+            if (keys['arrowleft'] || keys['a']) {
+                player.velocityX = -player.speed;
+            } else if (keys['arrowright'] || keys['d']) {
+                player.velocityX = player.speed;
+            } else {
+                player.velocityX *= friction;
+            }
+            
+            
+            player.x += player.velocityX;
+            
+            
+            
+            
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+            if (player.y > canvas.height) {
+                player.y = 10;
+                player.x = 10;
+                player.velocityY = 0;
+            }
+            
+            // Update bullets
+            
+            
+            // Update enemies
+            enemies.forEach((enemy, ei) => {
+                if (enemy.health <= 0) return;
+                
+                if (enemy.behavior === 'patrol') {
+                    enemy.x += enemy.speed * enemy.direction;
+                    if (Math.abs(enemy.x - enemy.patrolStart) > enemy.patrolDistance) {
+                        enemy.direction *= -1;
+                    }
+                } else if (enemy.behavior === 'chase') {
+                    const dx = player.x - enemy.x;
+                    const dy = player.y - enemy.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist > 0) {
+                        enemy.x += (dx / dist) * enemy.speed;
+                        enemy.y += (dy / dist) * enemy.speed;
+                    }
+                }
+                
+                // Check collision with player
+                if (checkCollision(player, enemy)) {
+                    player.health -= enemy.damage;
+                    if (player.health <= 0) {
+                        gameOver = true;
+                    }
+                }
+                
+                // Check bullet collisions
+                
+            });
+            
+            // Check win condition
+            const aliveEnemies = enemies.filter(e => e.health > 0).length;
+            if ('collect_items' === 'defeat_all_enemies' && aliveEnemies === 0) {
+                gameWon = true;
+                score += 500;
+                scoreElement.textContent = score;
+            }
+        }
+        
+        function render() {
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw platforms
+            platforms.forEach(platform => {
+                ctx.fillStyle = platform.color;
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                ctx.strokeStyle = '#4a4a4a';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+            });
+            
+            // Draw enemies
+            enemies.forEach(enemy => {
+                if (enemy.health <= 0) return;
+                ctx.fillStyle = enemy.color;
+                ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                // Health bar
+                const healthPercent = enemy.health / enemy.maxHealth;
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(enemy.x, enemy.y - 5, enemy.width, 3);
+                ctx.fillStyle = '#00ff00';
+                ctx.fillRect(enemy.x, enemy.y - 5, enemy.width * healthPercent, 3);
+            });
+            
+            // Draw bullets
+            
+            
+            // Draw player
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            ctx.strokeStyle = '#6bb6ff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(player.x, player.y, player.width, player.height);
+            
+            // Player health bar
+            const playerHealthPercent = player.health / player.maxHealth;
+            ctx.fillStyle = '#ff0000';
+            ctx.fillRect(player.x, player.y - 8, player.width, 4);
+            ctx.fillStyle = '#00ff00';
+            ctx.fillRect(player.x, player.y - 8, player.width * playerHealthPercent, 4);
+            
+            // Game over / win messages
+            if (gameWon) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('YOU WIN!', canvas.width / 2, canvas.height / 2);
+                ctx.textAlign = 'left';
+            } else if (gameOver) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#ff0000';
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2);
+                ctx.textAlign = 'left';
+            }
+        }
+        
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        gameLoop();
+    
+        
+        console.log('🎮 Applaa game preview loaded successfully! Type: platformer');
+    </script>
+</body>
+</html>

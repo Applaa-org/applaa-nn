@@ -1,0 +1,291 @@
+{
+  "game": {
+    "name": "Snake Neo",
+    "type": "2D",
+    "description": "A modern, fast-paced Snake game where the snake accelerates as it grows. Play on mobile with swipe controls or on desktop with WASD/Arrow keys. Track viral growth (length), score, and persistent progress with localStorage.",
+    "genre": "action",
+    "version": "1.0.0"
+  },
+  "settings": {
+    "window": {
+      "width": 1280,
+      "height": 720,
+      "resizable": true
+    },
+    "physics": {
+      "enabled": true,
+      "gravity": {
+        "x": 0,
+        "y": 980
+      }
+    },
+    "rendering": {}
+  },
+  "scenes": [
+    {
+      "name": "Main",
+      "type": "2D",
+      "path": "res://scenes/Main.tscn",
+      "nodes": [
+        {
+          "name": "Root",
+          "type": "Node2D",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "children": [
+            {
+              "name": "Neo Snake",
+              "type": "CharacterBody2D",
+              "position": {
+                "x": 100,
+                "y": 300,
+                "z": 0
+              },
+              "children": [
+                {
+                  "name": "Sprite2D",
+                  "type": "Sprite2D",
+                  "position": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "properties": {
+                    "texture": ""
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Camera",
+              "type": "Camera2D",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 5
+              },
+              "properties": {}
+            },
+            {
+              "name": "Wall Collision",
+              "type": "CharacterBody2D",
+              "position": {
+                "x": 300,
+                "y": 300,
+                "z": 0
+              },
+              "children": [
+                {
+                  "name": "Sprite2D",
+                  "type": "Sprite2D",
+                  "position": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "properties": {
+                    "texture": ""
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Self Collision",
+              "type": "CharacterBody2D",
+              "position": {
+                "x": 400,
+                "y": 300,
+                "z": 0
+              },
+              "children": [
+                {
+                  "name": "Sprite2D",
+                  "type": "Sprite2D",
+                  "position": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "properties": {
+                    "texture": ""
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Glitch Block",
+              "type": "CharacterBody2D",
+              "position": {
+                "x": 500,
+                "y": 300,
+                "z": 0
+              },
+              "children": [
+                {
+                  "name": "Sprite2D",
+                  "type": "Sprite2D",
+                  "position": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "properties": {
+                    "texture": ""
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Sentinel Drone (Optional)",
+              "type": "CharacterBody2D",
+              "position": {
+                "x": 600,
+                "y": 300,
+                "z": 0
+              },
+              "children": [
+                {
+                  "name": "Sprite2D",
+                  "type": "Sprite2D",
+                  "position": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "properties": {
+                    "texture": ""
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Firewall Core (Boss - Optional)",
+              "type": "CharacterBody2D",
+              "position": {
+                "x": 700,
+                "y": 300,
+                "z": 0
+              },
+              "children": [
+                {
+                  "name": "Sprite2D",
+                  "type": "Sprite2D",
+                  "position": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "properties": {
+                    "texture": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "camera": {
+        "type": "Camera2D",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    }
+  ],
+  "assets": {
+    "sprites": [
+      {
+        "name": "snake_head",
+        "path": "res://assets/sprites/snake_head.png",
+        "type": "character"
+      },
+      {
+        "name": "snake_body",
+        "path": "res://assets/sprites/snake_body.png",
+        "type": "character"
+      },
+      {
+        "name": "snake_tail",
+        "path": "res://assets/sprites/snake_tail.png",
+        "type": "character"
+      },
+      {
+        "name": "food_orb",
+        "path": "res://assets/sprites/food_orb.png",
+        "type": "character"
+      },
+      {
+        "name": "powerup_boost",
+        "path": "res://assets/sprites/powerup_boost.png",
+        "type": "character"
+      },
+      {
+        "name": "powerup_shield",
+        "path": "res://assets/sprites/powerup_shield.png",
+        "type": "character"
+      },
+      {
+        "name": "tile_grid",
+        "path": "res://assets/sprites/tile_grid.png",
+        "type": "character"
+      },
+      {
+        "name": "obstacle_block",
+        "path": "res://assets/sprites/obstacle_block.png",
+        "type": "character"
+      },
+      {
+        "name": "ui_hud",
+        "path": "res://assets/sprites/ui_hud.png",
+        "type": "character"
+      },
+      {
+        "name": "ui_buttons_mobile",
+        "path": "res://assets/sprites/ui_buttons_mobile.png",
+        "type": "character"
+      }
+    ],
+    "sounds": [
+      {
+        "name": "turn",
+        "path": "res://assets/sounds/turn.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "eat",
+        "path": "res://assets/sounds/eat.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "powerup",
+        "path": "res://assets/sounds/powerup.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "hit",
+        "path": "res://assets/sounds/hit.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "game_over",
+        "path": "res://assets/sounds/game_over.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "ui_confirm",
+        "path": "res://assets/sounds/ui_confirm.wav",
+        "type": "sfx"
+      }
+    ],
+    "music": [
+      {
+        "name": "neon_loop",
+        "path": "res://assets/music/neon_loop.ogg"
+      },
+      {
+        "name": "menu_ambient",
+        "path": "res://assets/music/menu_ambient.ogg"
+      }
+    ]
+  },
+  "scripts": []
+}
